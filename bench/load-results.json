@@ -1,0 +1,359 @@
+[
+ {
+  "round": 1,
+  "variant": "php",
+  "per_second": 107.9,
+  "pages": 1129,
+  "codes": {
+   "200": 1129
+  },
+  "errors": {},
+  "p50_ms": 223.8,
+  "p99_ms": 2631.7,
+  "idle_mb": 37,
+  "peak_mb": 189,
+  "bytes": 72678,
+  "session_rows": 1729,
+  "log_errors": 0
+ },
+ {
+  "round": 1,
+  "variant": "php-same-sqlite",
+  "per_second": 125.8,
+  "pages": 1276,
+  "codes": {
+   "200": 1276
+  },
+  "errors": {},
+  "p50_ms": 390.5,
+  "p99_ms": 2369.9,
+  "idle_mb": 37,
+  "peak_mb": 198,
+  "bytes": 72678,
+  "session_rows": 1927,
+  "log_errors": 0
+ },
+ {
+  "round": 1,
+  "variant": "symfony-rs",
+  "per_second": 687.9,
+  "pages": 6933,
+  "codes": {
+   "200": 6933
+  },
+  "errors": {},
+  "p50_ms": 71.4,
+  "p99_ms": 104.0,
+  "idle_mb": 18,
+  "peak_mb": 147,
+  "bytes": 72525,
+  "session_rows": 9846,
+  "log_errors": 0
+ },
+ {
+  "round": 1,
+  "variant": "laravel-rust",
+  "per_second": 1920.8,
+  "pages": 19249,
+  "codes": {
+   "200": 19249
+  },
+  "errors": {},
+  "p50_ms": 25.9,
+  "p99_ms": 47.1,
+  "idle_mb": 22,
+  "peak_mb": 81,
+  "bytes": 72644,
+  "session_rows": 27144,
+  "log_errors": 0
+ },
+ {
+  "round": 1,
+  "variant": "tiny_http",
+  "per_second": 3471.3,
+  "pages": 34849,
+  "codes": {
+   "200": 34849
+  },
+  "errors": {},
+  "p50_ms": 12.8,
+  "p99_ms": 47.0,
+  "idle_mb": 14,
+  "peak_mb": 125,
+  "bytes": 72567,
+  "session_rows": 48078,
+  "log_errors": 0
+ },
+ {
+  "round": 1,
+  "variant": "axum",
+  "per_second": 3879.2,
+  "pages": 39033,
+  "codes": {
+   "200": 39033
+  },
+  "errors": {},
+  "p50_ms": 11.9,
+  "p99_ms": 30.2,
+  "idle_mb": 12,
+  "peak_mb": 136,
+  "bytes": 72567,
+  "session_rows": 57226,
+  "log_errors": 0
+ },
+ {
+  "round": 1,
+  "variant": "pure",
+  "per_second": 4966.7,
+  "pages": 50352,
+  "codes": {
+   "200": 50352
+  },
+  "errors": {},
+  "p50_ms": 8.4,
+  "p99_ms": 37.6,
+  "idle_mb": 3,
+  "peak_mb": 99,
+  "bytes": 72723,
+  "session_rows": 72645,
+  "log_errors": 0
+ },
+ {
+  "round": 2,
+  "variant": "php",
+  "per_second": 101.6,
+  "pages": 1056,
+  "codes": {
+   "200": 1056
+  },
+  "errors": {},
+  "p50_ms": 215.1,
+  "p99_ms": 3137.8,
+  "idle_mb": 37,
+  "peak_mb": 189,
+  "bytes": 72678,
+  "session_rows": 1571,
+  "log_errors": 0
+ },
+ {
+  "round": 2,
+  "variant": "php-same-sqlite",
+  "per_second": 119.3,
+  "pages": 1224,
+  "codes": {
+   "200": 1224
+  },
+  "errors": {},
+  "p50_ms": 400.6,
+  "p99_ms": 2289.0,
+  "idle_mb": 37,
+  "peak_mb": 198,
+  "bytes": 72678,
+  "session_rows": 1824,
+  "log_errors": 0
+ },
+ {
+  "round": 2,
+  "variant": "symfony-rs",
+  "per_second": 624.3,
+  "pages": 6291,
+  "codes": {
+   "200": 6291
+  },
+  "errors": {},
+  "p50_ms": 78.4,
+  "p99_ms": 116.5,
+  "idle_mb": 18,
+  "peak_mb": 142,
+  "bytes": 72547,
+  "session_rows": 9015,
+  "log_errors": 0
+ },
+ {
+  "round": 2,
+  "variant": "laravel-rust",
+  "per_second": 1779.7,
+  "pages": 17845,
+  "codes": {
+   "200": 17845
+  },
+  "errors": {},
+  "p50_ms": 28.1,
+  "p99_ms": 48.7,
+  "idle_mb": 22,
+  "peak_mb": 76,
+  "bytes": 72644,
+  "session_rows": 25430,
+  "log_errors": 0
+ },
+ {
+  "round": 2,
+  "variant": "tiny_http",
+  "per_second": 3111.8,
+  "pages": 31163,
+  "codes": {
+   "200": 31163
+  },
+  "errors": {},
+  "p50_ms": 14.4,
+  "p99_ms": 48.8,
+  "idle_mb": 14,
+  "peak_mb": 125,
+  "bytes": 72567,
+  "session_rows": 43955,
+  "log_errors": 0
+ },
+ {
+  "round": 2,
+  "variant": "axum",
+  "per_second": 3979.6,
+  "pages": 39829,
+  "codes": {
+   "200": 39829
+  },
+  "errors": {},
+  "p50_ms": 11.6,
+  "p99_ms": 29.0,
+  "idle_mb": 12,
+  "peak_mb": 130,
+  "bytes": 72567,
+  "session_rows": 56142,
+  "log_errors": 0
+ },
+ {
+  "round": 2,
+  "variant": "pure",
+  "per_second": 4439.9,
+  "pages": 44584,
+  "codes": {
+   "200": 44584
+  },
+  "errors": {},
+  "p50_ms": 9.3,
+  "p99_ms": 43.7,
+  "idle_mb": 3,
+  "peak_mb": 50,
+  "bytes": 72723,
+  "session_rows": 63798,
+  "log_errors": 0
+ },
+ {
+  "round": 3,
+  "variant": "php",
+  "per_second": 106.6,
+  "pages": 1118,
+  "codes": {
+   "200": 1118
+  },
+  "errors": {},
+  "p50_ms": 236.4,
+  "p99_ms": 2577.1,
+  "idle_mb": 36,
+  "peak_mb": 191,
+  "bytes": 72678,
+  "session_rows": 1620,
+  "log_errors": 0
+ },
+ {
+  "round": 3,
+  "variant": "php-same-sqlite",
+  "per_second": 121.6,
+  "pages": 1251,
+  "codes": {
+   "200": 1251
+  },
+  "errors": {},
+  "p50_ms": 384.2,
+  "p99_ms": 2190.9,
+  "idle_mb": 36,
+  "peak_mb": 203,
+  "bytes": 72678,
+  "session_rows": 1728,
+  "log_errors": 0
+ },
+ {
+  "round": 3,
+  "variant": "symfony-rs",
+  "per_second": 651.6,
+  "pages": 6564,
+  "codes": {
+   "200": 6564
+  },
+  "errors": {},
+  "p50_ms": 75.5,
+  "p99_ms": 107.3,
+  "idle_mb": 18,
+  "peak_mb": 150,
+  "bytes": 72527,
+  "session_rows": 9247,
+  "log_errors": 0
+ },
+ {
+  "round": 3,
+  "variant": "laravel-rust",
+  "per_second": 1790.2,
+  "pages": 17942,
+  "codes": {
+   "200": 17942
+  },
+  "errors": {},
+  "p50_ms": 28.0,
+  "p99_ms": 48.5,
+  "idle_mb": 21,
+  "peak_mb": 80,
+  "bytes": 72644,
+  "session_rows": 25311,
+  "log_errors": 0
+ },
+ {
+  "round": 3,
+  "variant": "tiny_http",
+  "per_second": 2880.2,
+  "pages": 28902,
+  "codes": {
+   "200": 28902
+  },
+  "errors": {},
+  "p50_ms": 15.5,
+  "p99_ms": 54.1,
+  "idle_mb": 14,
+  "peak_mb": 120,
+  "bytes": 72567,
+  "session_rows": 41034,
+  "log_errors": 0
+ },
+ {
+  "round": 3,
+  "variant": "axum",
+  "per_second": 3556.8,
+  "pages": 35784,
+  "codes": {
+   "200": 35784
+  },
+  "errors": {},
+  "p50_ms": 12.7,
+  "p99_ms": 33.4,
+  "idle_mb": 10,
+  "peak_mb": 113,
+  "bytes": 72567,
+  "session_rows": 51099,
+  "log_errors": 0
+ },
+ {
+  "round": 3,
+  "variant": "pure",
+  "per_second": 4610.5,
+  "pages": 46218,
+  "codes": {
+   "200": 46218
+  },
+  "errors": {},
+  "p50_ms": 9.1,
+  "p99_ms": 40.1,
+  "idle_mb": 3,
+  "peak_mb": 125,
+  "bytes": 72723,
+  "session_rows": 64242,
+  "log_errors": 0
+ }
+]
