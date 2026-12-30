@@ -64,6 +64,11 @@ static CLASS: LazyLock<ClassInfo> = LazyLock::new(|| {
 });
 
 impl User {
+    /// The name to show.
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
     /// The stored hash of the password.
     pub fn password(&self) -> &str {
         &self.password

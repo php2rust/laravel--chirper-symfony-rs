@@ -132,7 +132,8 @@ pub fn ago(_: &Call<'_>, arguments: Vec<Value>) -> R {
         .map_err(Error::logic)
 }
 
-fn diff_for_humans(then: i64, now: i64) -> Result<String, String> {
+/// The text of Carbon's `diffForHumans()` for two times.
+pub fn diff_for_humans(then: i64, now: i64) -> Result<String, String> {
     let date = |time| Date::create_from_timestamp(time).map_err(|error| error.to_string());
     let difference = date(then)?
         .diff(&date(now)?)

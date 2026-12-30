@@ -47,7 +47,8 @@ use crate::services::Services;
 
 /// The routes of the original's `routes/web.php`: name, method, path, controller, method of it,
 /// and the visitors it is for.
-const ROUTES: [(&str, &str, &str, &str, &str, &str); 10] = [
+const ROUTES: [(&str, &str, &str, &str, &str, &str); 11] = [
+    ("typed", "GET", "/typed", chirp::CLASS, "typed", "all"),
     ("home", "GET", "/", chirp::CLASS, "index", "all"),
     (
         "chirps_store",
@@ -358,9 +359,9 @@ mod tests {
         }
     }
 
-    #[tokio::test]
-    async fn a_person_registers_posts_and_edits() {
-        let folder = std::env::temp_dir().join(format!("chirper-test-{}", std::process::id()));
+    /// The application on an empty database, and its folder.
+    fn application(name: &str, max_children: usize) -> (Router, std::path::PathBuf) {
+        let folder = std::env::temp_dir().join(format!("chirper-{name}-{}", std::process::id()));
         std::fs::create_dir_all(&folder).expect("a folder");
         let config = Arc::new(Config {
             address: SocketAddr::from(([127, 0, 0, 1], 0)),
@@ -369,10 +370,154 @@ mod tests {
             secret: "secret".to_owned(),
             https: false,
             bcrypt_cost: 4,
-            max_children: 2,
+            max_children,
         });
         let database = Database::open(&config.database).expect("a database");
-        let app = router(config, database).expect("an application");
+        (router(config, database).expect("an application"), folder)
+    }
+
+    /// A page without its white space, and with one form for each entity.
+    fn plain(page: &str) -> String {
+        let page: String = page.split_whitespace().collect();
+        page.replace("&#039;", "'")
+            .replace("&#39;", "'")
+            .replace("&#60;", "&lt;")
+            .replace("&#62;", "&gt;")
+            .replace("&#38;", "&amp;")
+            .replace("&#34;", "&quot;")
+    }
+
+    /// The part of a page between two texts.
+    fn between<'a>(page: &'a str, start: &str, end: &str) -> Option<&'a str> {
+        page.split_once(start)?
+            .1
+            .split_once(end)
+            .map(|(text, _)| text)
+    }
+
+    /// Many people use the pages at the same time. Each one sees only their own name, their own
+    /// CSRF token and their own buttons.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn no_data_goes_from_one_visitor_to_another() {
+        const PEOPLE: usize = 8;
+        const NAME: &str = "<span class=\"text-sm\">";
+        const TOKEN: &str = "name=\"_token\" value=\"";
+        let (app, folder) = application("visitors", 6);
+        let mut people = Vec::new();
+        for n in 0..PEOPLE {
+            let mut visitor = Visitor(app.clone(), Vec::new());
+            let form = format!(
+                "name=Person{n}&email=p{n}@example.com&password=password1&password_confirmation=password1"
+            );
+            assert_eq!(visitor.post("/register", &form).await, 302);
+            assert_eq!(
+                visitor.post("/chirps", &format!("message=Text{n}")).await,
+                302
+            );
+            // This reads the message of the last request.
+            let (_, page) = visitor.send("GET", "/", "").await;
+            assert!(page.contains("Your chirp has been posted!"), "{page}");
+            people.push(visitor);
+        }
+        let mut tasks = tokio::task::JoinSet::new();
+        for (n, mut visitor) in people.into_iter().enumerate() {
+            tasks.spawn(async move {
+                let mut tokens = std::collections::HashSet::new();
+                for round in 0..40 {
+                    let path = if round % 2 == 0 { "/" } else { "/typed" };
+                    let (status, page) = visitor.send("GET", path, "").await;
+                    assert_eq!(status, 200);
+                    assert_eq!(
+                        between(&page, NAME, "</span>"),
+                        Some(format!("Person{n}").as_str()),
+                    );
+                    assert_eq!(page.matches("value=\"DELETE\"").count(), 1);
+                    assert!(!page.contains("alert-success"), "a message of another");
+                    // Symfony gives the token another form on each page.
+                    tokens.insert(between(&page, TOKEN, "\"").expect("a token").to_owned());
+                }
+                // Nobody else has this person's cookies, so the last token must work here.
+                let token = tokens.iter().next().expect("a token");
+                let form = format!("_token={token}&message=Again{n}");
+                assert_eq!(visitor.send("POST", "/chirps", &form).await.0, 302);
+                tokens
+            });
+        }
+        for _ in 0..2 {
+            let mut guest = Visitor(app.clone(), Vec::new());
+            tasks.spawn(async move {
+                for round in 0..40 {
+                    guest.1.clear();
+                    let path = if round % 2 == 0 { "/" } else { "/typed" };
+                    let (_, page) = guest.send("GET", path, "").await;
+                    assert!(page.contains("Sign In") && !page.contains(NAME));
+                    assert!(!page.contains("value=\"DELETE\""));
+                }
+                std::collections::HashSet::new()
+            });
+        }
+        let mut seen = std::collections::HashSet::new();
+        while let Some(tokens) = tasks.join_next().await {
+            for token in tokens.expect("no failed check") {
+                assert!(seen.insert(token), "two people have the same token");
+            }
+        }
+        std::fs::remove_dir_all(folder).expect("the folder is there");
+    }
+
+    /// The typed page and the Twig page are the same for a guest, a signed-in person, and
+    /// after a wrong form.
+    #[tokio::test]
+    async fn the_typed_page_is_the_same_as_the_twig_page() {
+        async fn same(visitor: &mut Visitor) -> String {
+            let clean = |page: &str| {
+                // Twig gives each form its own form of the token.
+                let mut parts = page.split("name=\"_token\" value=\"");
+                let first = parts.next().unwrap_or_default().to_owned();
+                plain(&parts.fold(first, |page, part| {
+                    page + "TOKEN" + part.split_once('"').expect("a token").1
+                }))
+            };
+            let twig = visitor.send("GET", "/", "").await.1;
+            let typed = visitor.send("GET", "/typed", "").await.1;
+            // Each page has a new token, and can be a second older.
+            let seconds = |page: String| {
+                let parts = page
+                    .split("secondago")
+                    .collect::<Vec<_>>()
+                    .join("secondsago");
+                (0..5).fold(parts, |page, n| {
+                    page.replace(&format!(">{n}secondsago"), ">Nsecondsago")
+                })
+            };
+            let (twig, typed) = (seconds(clean(&twig)), seconds(clean(&typed)));
+            assert!(twig == typed, "the pages are not the same");
+            typed
+        }
+        let (app, folder) = application("typed", 2);
+        let mut ann = Visitor(app.clone(), Vec::new());
+        assert!(same(&mut ann).await.contains("Nochirpsyet."));
+        let form = "name=A+%3Cb%3E+%26+%27x%27&email=a%2Bb@example.com&password=password1&password_confirmation=password1";
+        assert_eq!(ann.post("/register", form).await, 302);
+        ann.send("GET", "/", "").await;
+        for text in ["%3Ci%3E+%22a%22+%26+%27b%27", "%E3%81%93%E3%82%93"] {
+            assert_eq!(ann.post("/chirps", &format!("message={text}")).await, 302);
+            ann.send("GET", "/", "").await;
+        }
+        assert!(same(&mut ann).await.contains("DELETE"));
+        assert!(!same(&mut Visitor(app, Vec::new())).await.contains("DELETE"));
+        // The messages show one time: also on the typed page.
+        assert_eq!(ann.post("/chirps", "message=").await, 302);
+        let (_, page) = ann.send("GET", "/typed", "").await;
+        assert!(page.contains("Please write something to chirp!"), "{page}");
+        let (_, page) = ann.send("GET", "/typed", "").await;
+        assert!(!page.contains("Please write something to chirp!"), "{page}");
+        std::fs::remove_dir_all(folder).expect("the folder is there");
+    }
+
+    #[tokio::test]
+    async fn a_person_registers_posts_and_edits() {
+        let (app, folder) = application("test", 2);
         let mut ann = Visitor(app.clone(), Vec::new());
 
         assert_eq!(ann.send("GET", "/", "").await.0, 200);

@@ -7,7 +7,9 @@ publish = false
 description = "Rust port of the Laravel Bootcamp Chirper demo app, on the Rust port of the Symfony components"
 
 [dependencies]
+askama = "0.16.1"
 axum = "0.8.9"
+rusqlite = { version = "0.43.0", default-features = false, features = ["bundled", "cache"] }
 # The library that Laravel's `email` rule uses.
 email-validator = { package = "php2rs-egulias-email-validator", git = "https://github.com/php2rust/egulias--email-validator-rs", branch = "main" }
 # Rust applications for containers often use this allocator. The other ports of Chirper use it, too.
@@ -44,6 +46,8 @@ twig = { package = "php2rs-twigphp-twig", git = "https://github.com/php2rust/twi
 
 [profile.release]
 strip = true
+lto = "fat"
+codegen-units = 1
 
 [lints.rust]
 missing_docs = "warn"
