@@ -3,6 +3,7 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_doctrine_dbal::driver::NativeConnection;
 use php2rs_doctrine_orm::entity_manager::EntityManager;
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_http_foundation::session::flash::flash_bag_interface::FlashBagInterface;
@@ -106,6 +107,11 @@ impl Services {
             config: Arc::clone(config),
             lease,
         })
+    }
+
+    /// The connection of the request, for typed SQL.
+    pub fn sqlite(&self) -> NativeConnection {
+        self.lease.pdo().connection().get_native_connection()
     }
 
     /// The options of the session, for its storage and its listener.

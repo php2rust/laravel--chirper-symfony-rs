@@ -8,9 +8,10 @@ RUN cargo install cargo-auditable --locked --version 0.7.8
 WORKDIR /app
 COPY rust-toolchain.toml ./
 RUN rustup toolchain install && cargo --version
-COPY Cargo.toml Cargo.lock build.rs schema.sql ./
+COPY Cargo.toml Cargo.lock askama.toml build.rs schema.sql ./
 COPY src src
 COPY templates templates
+COPY typed typed
 RUN cargo auditable build --release --locked && mkdir /data
 
 FROM scratch

@@ -124,6 +124,25 @@ The programs of the table were built outside the containers. The full results ar
 `bench/load-results.json`, and the test is `bench/load.py`. The PHP image is `bench/php.Dockerfile`. The
 versions with tiny_http and without a framework are tests of ours and are not published.
 
+## Typed page
+
+The pages work as in PHP: Doctrine entities and Twig templates. A busy page can use Rust types in place
+of them, in the same application. `/typed` shows this for the first page. It has the same kernel, routes,
+session and CSRF token. Only the data (SQL into a Rust struct, `src/typed.rs`) and the template (Askama,
+`typed/`) change. A test compares its HTML with the HTML of the Twig page.
+
+First page with 50 chirps on 2026-12-30, 50 connections, median of 3 rounds of 10 seconds:
+
+| Version | Pages in a second |
+| --- | --- |
+| Before the speed work in the libraries | 633 |
+| Twig and Doctrine, with the faster libraries | 827 |
+| The same, with link-time optimization (this version) | 914 |
+| `/typed`, with link-time optimization | 2,307 |
+
+These numbers are from another computer than the table in "Speed". Do not compare them with that table.
+The table in "Speed" was made before the speed work.
+
 ## Limits
 
 - SQLite only.

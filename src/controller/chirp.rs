@@ -24,6 +24,7 @@ pub fn class() -> Class {
         CLASS,
         &[
             ("index", index),
+            ("typed", crate::typed::index),
             ("store", store),
             ("edit", edit),
             ("update", update),

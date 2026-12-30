@@ -13,6 +13,7 @@ mod kernel;
 mod security;
 mod services;
 mod twig;
+mod typed;
 mod validation;
 
 use std::env;
