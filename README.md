@@ -116,9 +116,8 @@ The C library is important: with musl in place of glibc, the axum version made 2
 in an earlier test. Do not compare these numbers with numbers from another day.
 
 This version shows 5.4 times as many pages as PHP with the same SQLite, but it is the slowest Rust
-version. It makes a new thread, kernel, entity manager and Twig environment for each request, as PHP
-does, and it works with PHP values in place of Rust types. The time is spread over many small functions;
-no single one is large.
+version. A later measurement gives the reason: Twig (54% of the time) and Doctrine (39%) work with PHP
+values in place of Rust types. The new thread and kernel for each request, as in PHP, take 11 to 15%.
 
 The `Dockerfile` here makes a musl program, which is slower: 565 pages in a second in the earlier test.
 The programs of the table were built outside the containers. The full results are in
