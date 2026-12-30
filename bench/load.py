@@ -15,11 +15,13 @@ KEY = "base64:" + base64.b64encode(os.urandom(32)).decode()
 # name: image, port, database folder in the container, user id
 VARIANTS = {
     "php": ("chirper:php", 80, "/var/www/html/database", 33),
-    "php-sqlite-wal": ("chirper:php-wal", 80, "/var/www/html/database", 33),
-    "symfony-rs": ("chirper:symfony", 8080, "/data", 65532),
-    "laravel-rust": ("chirper:rust", 8080, "/app/database", 65532),
-    "tiny_http": ("chirper:tiny", 8080, "/data", 65532),
-    "axum": ("chirper:ax", 8080, "/data", 65532),
+    "php-same-sqlite": ("chirper:php-same", 80, "/var/www/html/database", 33),
+    "pure": ("chirper:pure-g", 8080, "/data", 65532),
+    "pure-musl": ("chirper:pure-musl", 8080, "/data", 65532),
+    "symfony-rs": ("chirper:sf-g", 8080, "/data", 65532),
+    "laravel-rust": ("chirper:lr-g", 8080, "/app/database", 65532),
+    "tiny_http": ("chirper:tiny-g", 8080, "/data", 65532),
+    "axum": ("chirper:ax-g", 8080, "/data", 65532),
 }
 
 

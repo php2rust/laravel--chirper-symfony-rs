@@ -92,26 +92,38 @@ versions in its lock file do not work together). PHP 8.3.6. Date: 2026-12-30.
 ## Speed
 
 Load test of the first page (50 chirps) on 2026-12-30, all versions on the same computer. Median of 3
-rounds of 10 seconds with 50 connections. Each container had 2 CPUs and 512 MB (Intel Xeon, 2.30 GHz).
+rounds of 10 seconds with 50 connections. Each container had 2 CPUs and 512 MB.
 
 | Version | Pages in a second (lowest to highest) | Middle wait | Memory at rest | Highest memory |
 | --- | --- | --- | --- | --- |
-| PHP, Laravel 12 | 137 (131 to 152) | 164 ms | 41 MB | 206 MB |
-| PHP, Laravel 12, SQLite settings of the Rust versions | 167 (166 to 180) | 288 ms | 41 MB | 210 MB |
-| **Rust, symfony-rs (this repository)** | **565 (532 to 593)** | **88 ms** | **18 MB** | **158 MB** |
-| Rust, Laravel for Rust 0.7.0 | 1,459 (1,321 to 1,704) | 34 ms | 21 MB | 82 MB |
-| Rust, tiny_http | 2,435 (2,225 to 2,511) | 19 ms | 14 MB | 111 MB |
-| Rust, axum | 2,662 (2,564 to 2,771) | 18 ms | 10 MB | 85 MB |
+| PHP, Laravel 12, default settings | 107 (102 to 108) | 224 ms | 37 MB | 191 MB |
+| PHP, Laravel 12, same SQLite and settings | 122 (119 to 126) | 390 ms | 37 MB | 203 MB |
+| **Rust, symfony-rs (this version)** | **652 (624 to 688)** | **76 ms** | **18 MB** | **150 MB** |
+| Rust, Laravel for Rust 0.7.0 | 1,790 (1,780 to 1,921) | 28 ms | 22 MB | 81 MB |
+| Rust, tiny_http | 3,112 (2,880 to 3,471) | 14 ms | 14 MB | 125 MB |
+| Rust, axum | 3,879 (3,557 to 3,980) | 12 ms | 12 MB | 136 MB |
+| Rust, no framework | 4,610 (4,440 to 4,967) | 9 ms | 3 MB | 125 MB |
 
-This version shows 3.4 to 4.1 times as many pages as PHP, but it is the slowest Rust version. It makes a
-new thread, kernel, entity manager and Twig environment for each request, as PHP does, and it works with
-PHP values in place of Rust types. The time is spread over many small functions; no single one is large.
+What is equal: all Rust versions use `rusqlite` 0.43.0 with SQLite 3.54.1, 10 connections, the same
+settings (WAL, `synchronous = normal`) and a session row in the database for each visit. All are built
+with Rust 1.101.0 for glibc, without a dynamic library. PHP cannot use a Rust driver. The second PHP row
+uses `pdo_sqlite` with SQLite 3.54.1 from the same source code and the same settings.
 
-These numbers are for one page of one small application. Do not compare them with numbers from another
-computer. The full results are in `bench/load-results.json`, and the test is `bench/load.py`. Its images:
-the `Dockerfile` of each repository, and `bench/laravel.Dockerfile` of `laravel--chirper-laravel-rs` for PHP.
-The Rust programs were built outside the containers with `musl-gcc`, all with Rust 1.101.0. The tiny_http
-version is a test of ours and is not published.
+What is not equal: the program without a framework uses the memory allocator of glibc. The others use
+mimalloc. PHP is Apache with mod_php and OPcache.
+
+The C library is important: with musl in place of glibc, the axum version made 2,662 pages in a second
+in an earlier test. Do not compare these numbers with numbers from another day.
+
+This version shows 5.4 times as many pages as PHP with the same SQLite, but it is the slowest Rust
+version. It makes a new thread, kernel, entity manager and Twig environment for each request, as PHP
+does, and it works with PHP values in place of Rust types. The time is spread over many small functions;
+no single one is large.
+
+The `Dockerfile` here makes a musl program, which is slower: 565 pages in a second in the earlier test.
+The programs of the table were built outside the containers. The full results are in
+`bench/load-results.json`, and the test is `bench/load.py`. The PHP image is `bench/php.Dockerfile`. The
+versions with tiny_http and without a framework are tests of ours and are not published.
 
 ## Limits
 
