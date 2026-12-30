@@ -1,0 +1,57 @@
+[package]
+name = "chirper"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Rust port of the Laravel Bootcamp Chirper demo app, on the Rust port of the Symfony components"
+
+[dependencies]
+axum = "0.8.9"
+# The library that Laravel's `email` rule uses.
+email-validator = { package = "php2rs-egulias-email-validator", git = "https://github.com/php2rust/egulias--email-validator-rs", branch = "main" }
+# Rust applications for containers often use this allocator. The other ports of Chirper use it, too.
+mimalloc = "0.1.52"
+tokio = { version = "1.54.1", features = ["macros", "net", "rt-multi-thread"] }
+tower = { version = "0.5.3", features = ["util"] }
+tower-http = { version = "0.7.1", features = ["fs"] }
+
+# PHP values, dates and other parts of PHP itself.
+php2rs-compatibility-tools = { git = "https://github.com/php2rust/compatibility-tools", branch = "main", features = ["date", "value"] }
+php2rs-doctrine-dbal = { git = "https://github.com/php2rust/doctrine--dbal-rs", branch = "main" }
+php2rs-doctrine-orm = { git = "https://github.com/php2rust/doctrine--orm-rs", branch = "main" }
+php2rs-doctrine-persistence = { git = "https://github.com/php2rust/doctrine--persistence-rs", branch = "main" }
+psr-container = { package = "php2rs-php-fig-container", git = "https://github.com/php2rust/php-fig--container-rs", branch = "main" }
+twig = { package = "php2rs-twigphp-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
+
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main", features = ["pdo"] }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-password-hasher = { package = "php2rs-rustfony-password-hasher", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-property-access = { package = "php2rs-rustfony-property-access", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-security-http = { package = "php2rs-rustfony-security-http", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-routing = { package = "php2rs-rustfony-routing", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-runtime = { package = "php2rs-rustfony-runtime", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-security-core = { package = "php2rs-rustfony-security-core", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main", features = ["password-hasher", "signature"] }
+symfony-security-csrf = { package = "php2rs-rustfony-security-csrf", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-twig-bridge = { package = "php2rs-rustfony-twig-bridge", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-validator = { package = "php2rs-rustfony-validator", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+php-pdo = { package = "php2rs-ext-pdo", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+
+[build-dependencies]
+symfony-twig-bridge = { package = "php2rs-rustfony-twig-bridge", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+twig = { package = "php2rs-twigphp-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
+
+[profile.release]
+strip = true
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+wildcard_imports = "warn"
+redundant_clone = "warn"
+use_self = "warn"
