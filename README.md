@@ -21,6 +21,7 @@ in a complete application, and to compare the same application on different fram
 | this repository | Rust, symfony-rs, Doctrine and Twig |
 | [laravel--chirper-laravel-rs](https://github.com/php2rust/laravel--chirper-laravel-rs) | Rust, Laravel for Rust |
 | [laravel--chirper-axum-rs](https://github.com/php2rust/laravel--chirper-axum-rs) | Rust, axum, without a PHP-style framework |
+| [laravel--chirper-pure-rs](https://github.com/php2rust/laravel--chirper-pure-rs) | Rust, no framework, only the standard library and rusqlite |
 
 ## Start it
 
@@ -122,7 +123,9 @@ values in place of Rust types. The new thread and kernel for each request, as in
 The `Dockerfile` here makes a musl program, which is slower: 565 pages in a second in the earlier test.
 The programs of the table were built outside the containers. The full results are in
 `bench/load-results.json`, and the test is `bench/load.py`. The PHP image is `bench/php.Dockerfile`. The
-versions with tiny_http and without a framework are tests of ours and are not published.
+version without a framework is in
+[laravel--chirper-pure-rs](https://github.com/php2rust/laravel--chirper-pure-rs), and its README has newer
+numbers. The version with tiny_http is a test of ours and is not published.
 
 ## Typed page
 
